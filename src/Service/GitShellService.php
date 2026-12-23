@@ -31,7 +31,7 @@ final class GitShellService
         );
 
         // Get raw multiline string with all characters (including trailing spaces) intact
-        $diff = shell_exec($cmd);
+        $diff = (string)shell_exec($cmd);
 
         // Only to detect execution failures
         $this->runShellCommand($cmd, "Failed to create diff");
@@ -41,6 +41,19 @@ final class GitShellService
         }
 
         return $diff;
+    }
+
+    public function isCommitInHistory(string $packagePath, string $commit): bool
+    {
+        $cmd = sprintf(
+            'cd %s && git merge-base --is-ancestor %s HEAD 2>&1',
+            escapeshellarg($packagePath),
+            escapeshellarg($commit)
+        );
+
+        exec($cmd, $output, $code);
+
+        return $code === 0;
     }
 
     public function removeRemote(GitRemoteContext $ctx): void
