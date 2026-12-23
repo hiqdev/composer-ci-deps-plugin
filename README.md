@@ -46,6 +46,7 @@ composer require --dev hiqdev/composer-ci-deps-plugin
     https://github.com/hiqdev/php-billing/pull/94
     ```
    The plugin will automatically detect the type of the pull requests.
+   GitLab merge requests that the installed dependency version already contains are skipped.
 
 2. Run `composer prp` – this will download patches from the pull requests and apply them to the dependencies.
 
