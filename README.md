@@ -28,6 +28,7 @@ of pull requests that are currentto be used inly being tested.
 | Name                       | Description                                                                                                                   | Required? |
 |----------------------------|-------------------------------------------------------------------------------------------------------------------------------|-----------|
 | `GITLAB_REPO_ACCESS_TOKEN` | Gitlab Access Token with **read_api**, **read_repo** grants.<br />Make sure the token owner has access to the required repos. | Required  |
+| `GITLAB_REPO_HOST`         | Host of the GitLab instance the token belongs to, for example `gitlab.com`. Merge requests from other GitLab hosts are rejected. | Optional in GitLab CI, where it defaults to `CI_SERVER_HOST`; required elsewhere |
 | `EXIT_ON_PATCHING_ERROR`   | When set to `1`, the plugin will exit with a non-zero code if an error occurs during patching.                                | Optional  |
 
 
@@ -75,5 +76,6 @@ Then you can run the plugin with the following command and enjoy the debugging w
 export XDEBUG_TRIGGER=1
 export COMPOSER_ALLOW_XDEBUG=1
 export GITLAB_REPO_ACCESS_TOKEN=<your GitLab access token>
+export GITLAB_REPO_HOST=<your GitLab host>
 composer prp
 ```
