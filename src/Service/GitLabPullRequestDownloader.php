@@ -27,10 +27,10 @@ class GitLabPullRequestDownloader extends DownloaderBase
             return;
         }
 
-        $this->client = $this->createGitLabClient();
-
         $mrInfo = (new GitLabMergeRequestUrlParser())->parse($patch->url);
-        $this->client->setUrl("https://{$mrInfo->host}");
+        $clientFactory = new GitLabClientFactory();
+        $this->token = $clientFactory->getToken();
+        $this->client = $clientFactory->create($mrInfo->host);
 
         try {
             $diff = $this->fetchDiff($patch, $mrInfo);
@@ -45,20 +45,6 @@ class GitLabPullRequestDownloader extends DownloaderBase
         return !empty($patch->localPath)    // Don't need to re-download a patch if it has already been downloaded.
             || !isset($patch->extra['gitlab'])
             || empty($patch->url);
-    }
-
-    private function createGitLabClient(): Client
-    {
-        $token = getenv('GITLAB_REPO_ACCESS_TOKEN');
-        if (empty($token)) {
-            throw new RuntimeException('GITLAB_REPO_ACCESS_TOKEN environment variable is not set');
-        }
-
-        $this->token = $token;
-        $client = new Client();
-        $client->authenticate($this->token, Client::AUTH_HTTP_TOKEN);
-
-        return $client;
     }
 
     private function fetchDiff(Patch $patch, GitLabMergeRequestInfo $mrInfo): string

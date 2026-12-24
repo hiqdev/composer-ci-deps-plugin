@@ -20,6 +20,7 @@ use Throwable;
 class PullRequestsResolver implements ResolverInterface
 {
     private PatchFromUrlFactory $patchLocator;
+    private InstalledMergeRequestDetector $installedMergeRequestDetector;
     private Composer $composer;
     private IOInterface $io;
 
@@ -28,6 +29,11 @@ class PullRequestsResolver implements ResolverInterface
         $this->composer = $composer;
         $this->io = $io;
         $this->patchLocator = new PatchFromUrlFactory($composer);
+        $this->installedMergeRequestDetector = new InstalledMergeRequestDetector(
+            $composer,
+            new GitLabClientFactory(),
+            new GitShellService()
+        );
     }
 
     private function locateReplacementsFile(): ?string
@@ -64,12 +70,20 @@ class PullRequestsResolver implements ResolverInterface
                 }
 
                 $patch = $this->patchLocator->locate($line);
-                $collection->addPatch($patch);
             } catch (UnresolvedUrlException $e) {
                 $this->io->warning($e->getMessage());
+                continue;
             } catch (Throwable $e) {
                 $this->io->writeError("Error while locating patch from URL: {$line}");
+                continue;
             }
+
+            if ($this->installedMergeRequestDetector->isInstalled($patch)) {
+                $this->io->write("  - Skipping {$patch->url}: the installed {$patch->package} already contains it");
+                continue;
+            }
+
+            $collection->addPatch($patch);
         }
     }
 }
